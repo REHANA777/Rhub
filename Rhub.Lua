@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
 
 local LocalPlayer = Players.LocalPlayer
 local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
@@ -14,8 +15,8 @@ ScreenGui.Parent = CoreGui
 
 -- Main Frame
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 250, 0, 150)
-MainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+MainFrame.Size = UDim2.new(0, 250, 0, 180)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -90)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 MainFrame.BackgroundTransparency = 0.2
 MainFrame.BorderSizePixel = 0
@@ -64,6 +65,19 @@ local TPCorner = Instance.new("UICorner")
 TPCorner.CornerRadius = UDim.new(0,5)
 TPCorner.Parent = TPButton
 
+-- Night Vision Button
+local NightButton = Instance.new("TextButton")
+NightButton.Size = UDim2.new(0, 200, 0, 30)
+NightButton.Position = UDim2.new(0, 25, 0, 120)
+NightButton.Text = "Night Vision"
+NightButton.BackgroundColor3 = Color3.fromRGB(100, 0, 200)
+NightButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+NightButton.Parent = MainFrame
+NightButton.TextScaled = true
+local NightCorner = Instance.new("UICorner")
+NightCorner.CornerRadius = UDim.new(0,5)
+NightCorner.Parent = NightButton
+
 -- Minimize Button
 local MinimizeButton = Instance.new("TextButton")
 MinimizeButton.Size = UDim2.new(0, 25, 0, 25)
@@ -95,7 +109,6 @@ IconCorner.Parent = IconButton
 CopyButton.MouseButton1Click:Connect(function()
     CoordBox:CaptureFocus()
     CoordBox.Text = string.format("%.1f, %.1f, %.1f", Character.HumanoidRootPart.Position.X, Character.HumanoidRootPart.Position.Y, Character.HumanoidRootPart.Position.Z)
-    -- Copy ke clipboard (hanya client-side, kadang di HP tidak langsung copy)
 end)
 
 TPButton.MouseButton1Click:Connect(function()
@@ -110,6 +123,30 @@ TPButton.MouseButton1Click:Connect(function()
     end
 end)
 
+-- Night Vision toggle
+local nightEnabled = false
+local originalSettings = {
+    Brightness = Lighting.Brightness,
+    ClockTime = Lighting.ClockTime,
+    Ambient = Lighting.Ambient
+}
+
+NightButton.MouseButton1Click:Connect(function()
+    nightEnabled = not nightEnabled
+    if nightEnabled then
+        Lighting.Brightness = 3
+        Lighting.ClockTime = 14
+        Lighting.Ambient = Color3.fromRGB(100, 255, 100)
+        NightButton.Text = "NV ON"
+    else
+        Lighting.Brightness = originalSettings.Brightness
+        Lighting.ClockTime = originalSettings.ClockTime
+        Lighting.Ambient = originalSettings.Ambient
+        NightButton.Text = "NV OFF"
+    end
+end)
+
+-- Minimize / Restore GUI
 MinimizeButton.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
     IconButton.Visible = true
